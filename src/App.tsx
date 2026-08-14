@@ -18,6 +18,15 @@ export default function App() {
     if (saved === 'serious' || saved === 'fun') setMood(saved);
   }, []);
 
+  // Keep the document title in sync with the current experience.
+  useEffect(() => {
+    const base = 'Jitendra Singh Bisht — Software Engineer (Go, AWS, Distributed Backends)';
+    document.title =
+      mood === 'fun'
+        ? 'Jitendra Singh Bisht — Backend Engineer who ships fun stuff 🚀'
+        : base;
+  }, [mood]);
+
   const pick = (m: Mood) => {
     localStorage.setItem(STORAGE_KEY, m);
     setMood(m);

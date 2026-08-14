@@ -1,0 +1,5 @@
+# https://jitendrasinghbisht.in
+User-agent: *
+Allow: /
+
+Sitemap: https://jitendrasinghbisht.in/sitemap.xml
