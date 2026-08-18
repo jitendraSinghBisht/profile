@@ -10,13 +10,13 @@ export const profile = {
   company: 'White Martech Solutions',
   location: 'Bangalore, India',
   email: 'work.jitendra08@gmail.com',
-  phone: '+91 95689 48420',
+  phone: '+91 9568948420',
   resumeUrl: '/resume.pdf',
 
   // ── Update LINKEDIN with your real profile URL ──
   links: {
     github: 'https://github.com/jitendraSinghBisht',
-    linkedin: 'https://www.linkedin.com/in/jitendra-singh-bisht', // TODO: replace with your exact LinkedIn URL
+    linkedin: 'https://www.linkedin.com/in/JitendraSinghBisht08',
     email: 'mailto:work.jitendra08@gmail.com',
   },
 
@@ -40,7 +40,7 @@ export const stats: Stat[] = [
   { value: 60, suffix: '%', label: 'Cloud cost reduction' },
   { value: 90, suffix: '%', label: 'Of company transactions handled' },
   { value: 10, suffix: '+', label: 'Partners & gaming APIs integrated' },
-  { value: 2, suffix: ' yrs', label: 'Building production backends' },
+  { value: 2, suffix: '+ yrs', label: 'Building production backends' },
 ];
 
 // ── Experience timeline ──────────────────────────────────────────────────────
@@ -57,7 +57,7 @@ export const experience: Experience[] = [
     role: 'SDE I',
     company: 'White Martech Solutions (WMS)',
     location: 'Bangalore, India',
-    period: 'Jun 2025 – Present',
+    period: 'Jun 2025 - Present',
     highlights: [
       'Architected a multi-tenant, Go-based voucher issuance platform on an event-sourced transaction ledger with optimistic locking and idempotency to eliminate concurrent double-spending.',
       'Built a payment gateway orchestrator integrated with Razorpay — designed for provider extensibility — that now handles 90% of company transactions.',
@@ -70,7 +70,7 @@ export const experience: Experience[] = [
     role: 'SDE Intern',
     company: 'White Martech Solutions (WMS)',
     location: 'Bangalore, India',
-    period: 'Jul 2024 – May 2025',
+    period: 'Jul 2024 - May 2025',
     highlights: [
       'Implemented reliable webhook delivery, bulk operations, and scoped multi-actor authentication for secure platform access.',
       'Built a proprietary Tiny-URL service with deferred deep linking to replace Firebase Dynamic Links.',
@@ -196,7 +196,7 @@ export const achievements = [
 ];
 
 export const education = [
-  { degree: 'B.Tech', school: 'Dr. APJ Abdul Kalam Technical University, Lucknow', period: '2021 – 2025' },
-  { degree: 'Intermediate', school: 'Saraswati Academy, Haldwani, Uttarakhand', period: '2020 – 2021' },
-  { degree: 'High School', school: 'Saraswati Academy, Haldwani, Uttarakhand', period: '2018 – 2019' },
+  { degree: 'B.Tech', school: 'Dr. APJ Abdul Kalam Technical University, Lucknow', period: '2021 - 2025' },
+  { degree: 'Intermediate', school: 'Saraswati Academy, Haldwani, Uttarakhand', period: '2020 - 2021' },
+  { degree: 'High School', school: 'Saraswati Academy, Haldwani, Uttarakhand', period: '2018 - 2019' },
 ];
