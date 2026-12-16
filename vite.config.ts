@@ -9,6 +9,7 @@ import {
   funProjects,
   education,
   achievements,
+  stats,
 } from './src/data/profile'
 
 // ── Escape helper for injected text ──────────────────────────────────────────
@@ -99,7 +100,140 @@ function seoPrerender(): Plugin {
   }
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Agent discovery files, generated from src/data/profile.ts so they never drift:
+//   /llms.txt               — Markdown summary of the site for LLMs (llmstxt.org)
+//   /.well-known/ard.json   — Agentic Resource Discovery manifest
+// Emitted as real files at build time (so the host serves them instead of the
+// SPA fallback page) and served by the dev server too.
+// ─────────────────────────────────────────────────────────────────────────────
+const SITE = 'https://jitendrasinghbisht.in'
+
+function buildLlmsTxt(): string {
+  const allProjects = [...seriousProjects, ...funProjects]
+  return [
+    `# ${profile.name}`,
+    '',
+    `> ${profile.pitch.serious}`,
+    '',
+    `${profile.name} is a ${profile.role} at ${profile.company}, based in ${profile.location}. This is their personal portfolio site.`,
+    '',
+    '## Profile',
+    '',
+    `- [Portfolio](${SITE}/): Interactive portfolio with a professional and a creative mode`,
+    `- [Resume (PDF)](${SITE}${profile.resumeUrl}): Full resume`,
+    `- [GitHub](${profile.links.github}): Source code and projects`,
+    `- [LinkedIn](${profile.links.linkedin}): Professional profile`,
+    `- [Email](${profile.links.email}): ${profile.email}`,
+    '',
+    '## Highlights',
+    '',
+    ...stats.map((s) => `- ${s.prefix ?? ''}${s.value}${s.suffix ?? ''} — ${s.label}`),
+    '',
+    '## Experience',
+    '',
+    ...experience.flatMap((e) => [
+      `### ${e.role} — ${e.company} (${e.period}, ${e.location})`,
+      '',
+      ...e.highlights.map((h) => `- ${h}`),
+      '',
+    ]),
+    '## Skills',
+    '',
+    ...Object.entries(skills).map(([group, items]) => `- ${group}: ${items.join(', ')}`),
+    '',
+    '## Projects',
+    '',
+    ...allProjects.map((p) => `- [${p.title}](${p.url}): ${p.blurb} (${p.tech.join(', ')})`),
+    '',
+    '## Education',
+    '',
+    ...education.map((ed) => `- ${ed.degree}, ${ed.school} (${ed.period})`),
+    '',
+    '## Achievements',
+    '',
+    ...achievements.map((a) => `- ${a.title} — ${a.detail}`),
+    '',
+  ].join('\n')
+}
+
+function buildArdManifest(): string {
+  const id = (name: string) => `urn:air:jitendrasinghbisht.in:portfolio:${name}`
+  const manifest = {
+    specVersion: '0.9',
+    host: {
+      displayName: `${profile.name} — Portfolio`,
+      identifier: 'jitendrasinghbisht.in',
+      documentationUrl: `${SITE}/llms.txt`,
+      logoUrl: `${SITE}/icon-512.png`,
+    },
+    entries: [
+      {
+        identifier: id('llms-txt'),
+        displayName: `${profile.name} — llms.txt`,
+        type: 'text/markdown',
+        url: `${SITE}/llms.txt`,
+        description: `Markdown summary of ${profile.name}'s experience, skills, projects and contact links for AI agents.`,
+        representativeQueries: [
+          `Who is ${profile.name}?`,
+          `What is ${profile.name}'s work experience?`,
+          `What projects has ${profile.name} built?`,
+        ],
+        tags: ['portfolio', 'resume', 'software-engineer', 'go', 'aws'],
+      },
+      {
+        identifier: id('website'),
+        displayName: `${profile.name} — Portfolio website`,
+        type: 'text/html',
+        url: `${SITE}/`,
+        description: `Interactive portfolio of ${profile.name}, ${profile.role} building distributed backends in Go on AWS.`,
+        representativeQueries: [
+          `Show ${profile.name}'s portfolio`,
+          `How can I contact ${profile.name}?`,
+        ],
+        tags: ['portfolio', 'website'],
+      },
+      {
+        identifier: id('resume'),
+        displayName: `${profile.name} — Resume`,
+        type: 'application/pdf',
+        url: `${SITE}${profile.resumeUrl}`,
+        description: `Downloadable PDF resume of ${profile.name}.`,
+        representativeQueries: [
+          `Download ${profile.name}'s resume`,
+          `Get ${profile.name}'s CV as PDF`,
+        ],
+        tags: ['resume', 'cv'],
+      },
+    ],
+  }
+  return JSON.stringify(manifest, null, 2) + '\n'
+}
+
+function agentDiscovery(): Plugin {
+  const files: Record<string, { type: string; body: () => string }> = {
+    'llms.txt': { type: 'text/markdown; charset=utf-8', body: buildLlmsTxt },
+    '.well-known/ard.json': { type: 'application/json; charset=utf-8', body: buildArdManifest },
+  }
+  return {
+    name: 'agent-discovery',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const file = files[((req as { url?: string }).url ?? '').split('?')[0].replace(/^\//, '')]
+        if (!file) return next()
+        res.setHeader('Content-Type', file.type)
+        res.end(file.body())
+      })
+    },
+    generateBundle() {
+      for (const [fileName, file] of Object.entries(files)) {
+        this.emitFile({ type: 'asset', fileName, source: file.body() })
+      }
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), seoPrerender()],
+  plugins: [react(), tailwindcss(), seoPrerender(), agentDiscovery()],
 })
